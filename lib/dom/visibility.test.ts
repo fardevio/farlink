@@ -145,3 +145,27 @@ describe("visibilityOf: visible", () => {
     expect(seen(select.querySelector("option")!)).toBe("visible")
   })
 })
+
+describe("visibilityOf: cost", () => {
+  // A guard on a measured cost, not on behavior. See `computeVisibility`.
+  it("reads each computed style property at most once", () => {
+    const reads = new Map<string, number>()
+    const counting = (el: Element) =>
+      new Proxy(testOptions.styleOf!(el), {
+        get(target, prop, receiver) {
+          if (typeof prop === "string") {
+            reads.set(prop, (reads.get(prop) ?? 0) + 1)
+          }
+          return Reflect.get(target, prop, receiver)
+        }
+      })
+
+    const el = one('<div data-rect="0,0,800,40">Hello</div>')
+    expect(visibilityOf(el, { ...testOptions, styleOf: counting })).toBe(
+      "visible"
+    )
+    for (const [prop, count] of reads) {
+      expect({ prop, count }).toEqual({ prop, count: 1 })
+    }
+  })
+})

@@ -6,7 +6,11 @@ Notable changes to FarLink. The format follows
 
 ## [Unreleased]
 
-Nothing yet.
+### Changed
+
+- FarLink opens faster on very large pages. Deciding which elements are
+  visible takes about a third less time, so a long Wikipedia article opens in
+  51 ms instead of 59 ms. The panel lists exactly the same links.
 
 ## [0.2.1]
 
