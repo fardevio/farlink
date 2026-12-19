@@ -1,3 +1,4 @@
+import { beginPass, endPass } from "~/lib/dom/cache"
 import { detectRecords } from "~/lib/dom/records"
 import { extractTree, nameOf } from "~/lib/dom/tree"
 import type { SemanticNode } from "~/lib/dom/types"
@@ -60,10 +61,19 @@ export function run(): string {
     extractTree(document.body, { detectRecords: false })
     noRecords.push(performance.now() - started)
   }
+  // Bracketed the way `extractTree` brackets it. Outside a pass `cached()`
+  // computes fresh, so every visibility and table verdict was recomputed and
+  // this reported 499 ms on Wikipedia's NYU article against a 60 ms full
+  // extraction: a phantom 10x that production never pays.
   const detectOnly: number[] = []
   for (let i = 0; i < 5; i++) {
     const started = performance.now()
-    detectRecords(document.body)
+    beginPass()
+    try {
+      detectRecords(document.body)
+    } finally {
+      endPass()
+    }
     detectOnly.push(performance.now() - started)
   }
 
